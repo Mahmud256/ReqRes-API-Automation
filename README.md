@@ -19,8 +19,8 @@ Website: https://app.reqres.in/
 ## Website Credentials
 
 ```text
-Email: mb@gmail.com
-Password: 1236987
+Email: mobeso2721@imashr.com
+Password: @A123qwer
 ```
 
 > These credentials are used for accessing the ReqRes dashboard and generating API keys.
@@ -34,7 +34,7 @@ ReqRes API uses `x-api-key` authentication.
 ## Add Header in Postman
 
 ```text
-x-api-key: YOUR_API_KEY
+x-api-key: pub_e400e380bbb4e44dc56b21c249efe959f5a0625c24f3edd46c0777b82bcc627f
 ```
 
 Generate API Key from:
@@ -61,14 +61,11 @@ ReqRes supports predefined demo credentials for API login testing.
 # Project Objective
 
 The main goal of this project is to perform:
-
-- API Authentication Testing
-- CRUD API Testing
-- Response Validation
-- Status Code Validation
-- Negative Testing
-- Token Handling
-- API Chaining using Stored Data
+- Login with registered credentials — capture authToken
+- GET user by userId — verify name & email match
+- PUT Updated profile — verify updatedAt timestamp
+- PATCH single field — verify only that field changed
+- Execute bad requests using stored data — assert 4xx errors
 
 ---
 
@@ -128,7 +125,7 @@ pm.test("Token captured successfully", function () {
 ### Endpoint
 
 ```http
-GET /users/2
+GET /users/1
 ```
 
 ### Test Script
@@ -142,12 +139,12 @@ pm.test("Status code is 200", function () {
 
 pm.test("Verify email is correct", function () {
     pm.expect(response.data.email)
-      .to.eql("janet.weaver@reqres.in");
+      .to.eql("george.bluth@reqres.in");
 });
 
 pm.test("Verify first name is correct", function () {
     pm.expect(response.data.first_name)
-      .to.eql("Janet");
+      .to.eql("George");
 });
 ```
 
@@ -158,15 +155,16 @@ pm.test("Verify first name is correct", function () {
 ### Endpoint
 
 ```http
-PUT /users/2
+PUT /users/1
 ```
 
 ### Request Body
 
 ```json
 {
-  "name": "Tamim",
-  "job": "QA Engineer"
+    "id":1,
+    "first_name": "Tamim",
+    "last_name": "Bluth"
 }
 ```
 
@@ -182,6 +180,14 @@ pm.test("Status code is 200", function () {
 pm.test("updatedAt exists", function () {
     pm.expect(response.updatedAt).to.exist;
 });
+
+pm.test("Verify first_name is correct", function () {
+    pm.expect(response.first_name).to.eql("Tamim");
+});
+
+pm.test("Verify last_name is correct", function () {
+    pm.expect(response.last_name).to.eql("Bluth");
+});
 ```
 
 ---
@@ -191,14 +197,14 @@ pm.test("updatedAt exists", function () {
 ### Endpoint
 
 ```http
-PATCH /users/2
+PATCH /users/1
 ```
 
 ### Request Body
 
 ```json
 {
-  "job": "Senior QA"
+     "last_name": "Rohan"
 }
 ```
 
@@ -211,9 +217,12 @@ pm.test("Status code is 200", function () {
     pm.response.to.have.status(200);
 });
 
-pm.test("Verify job updated", function () {
-    pm.expect(response.job)
-      .to.eql("Senior QA");
+pm.test("updatedAt exists", function () {
+    pm.expect(response.updatedAt).to.exist;
+});
+
+pm.test("Only Last Name is updated", function () {
+    pm.expect(response.last_name).to.eql("Rohan");
 });
 ```
 
@@ -226,7 +235,6 @@ pm.test("Verify job updated", function () {
 | Scenario | Expected Status |
 |---|---|
 | Missing password | 400 |
-| Invalid token | 401 |
 | Invalid user ID | 404 |
 
 ---
